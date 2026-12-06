@@ -1,9 +1,17 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, SafeAreaView, StyleSheet, Text, TextInput, View } from "react-native";
-
-
-
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import {
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import PrimaryButton from '../components/PrimaryButton';
 
 export default function Login() {
     const router = useRouter();
@@ -11,79 +19,78 @@ export default function Login() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
-
     const handleLogin = () => {
         if (!email || !password) {
             setError('Enter your email and password.');
             return;
         }
         setError('');
-        router.replace('/batches');
+        router.replace({ pathname: '/batches', params: { role: 'owner' } });
     };
 
-
     return (
-
-        <View style={styles.container}>
-
-            <View style={styles.hero}>
-                <SafeAreaView edges={['top']}>
-                    <View style={styles.logo}>
-                        <Text style={styles.logoText}>A</Text>
-                    </View>
-                    <Text style={styles.title}>AcademyDesk</Text>
-                    <Text style={styles.tagline}>Attendance and fees for your tuition academy.</Text>
-                </SafeAreaView>
-            </View>
-
-            <View style={styles.form}>
-                <Text style={styles.heading}>Sign in</Text>
-
-                <Text style={styles.label}>Email</Text>
-                <TextInput
-                    style={styles.input}
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                />
-
-                <Text style={styles.label}>Password</Text>
-                <TextInput
-                    style={styles.input}
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                />
-
-                {error !== '' && <Text style={styles.error}>{error}</Text>}
-
-                <Pressable style={styles.button} onPress={handleLogin}>
-                    <Text style={styles.buttonText}>Log in</Text>
-                </Pressable>
-
-                <Text style={styles.demoLabel}>DEMO ACCESS</Text>
-                <View style={styles.demoRow}>
-                    <Pressable style={styles.demoBtn} onPress={() => router.replace('/batches')}>
-                        <Text style={styles.demoText}>Owner</Text>
-                    </Pressable>
-                    <Pressable style={styles.demoBtn} onPress={() => router.replace('/batches')}>
-                        <Text style={styles.demoText}>Teacher</Text>
-                    </Pressable>
-                    <Pressable style={styles.demoBtn} onPress={() => router.replace('/parent')}>
-                        <Text style={styles.demoText}>Parent</Text>
-                    </Pressable>
+        <KeyboardAvoidingView
+            style={styles.container}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+            <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
+                <View style={styles.hero}>
+                    <SafeAreaView edges={['top']}>
+                        <View style={styles.logo}>
+                            <Text style={styles.logoText}>A</Text>
+                        </View>
+                        <Text style={styles.title}>AcademyDesk</Text>
+                        <Text style={styles.tagline}>Attendance and fees for your tuition academy.</Text>
+                    </SafeAreaView>
                 </View>
-            </View>
 
+                <View style={styles.form}>
+                    <Text style={styles.heading}>Sign in</Text>
 
+                    <Text style={styles.label}>Email</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                    />
 
+                    <Text style={styles.label}>Password</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                    />
 
-        </View>
-    )
+                    {error !== '' && <Text style={styles.error}>{error}</Text>}
 
+                    <PrimaryButton title="Log in" onPress={handleLogin} />
+
+                    <Text style={styles.demoLabel}>DEMO ACCESS</Text>
+                    <View style={styles.demoRow}>
+                        <Pressable
+                            style={styles.demoBtn}
+                            onPress={() => router.replace({ pathname: '/batches', params: { role: 'owner' } })}
+                        >
+                            <Text style={styles.demoText}>Owner</Text>
+                        </Pressable>
+                        <Pressable
+                            style={styles.demoBtn}
+                            onPress={() => router.replace({ pathname: '/batches', params: { role: 'teacher' } })}
+                        >
+                            <Text style={styles.demoText}>Teacher</Text>
+                        </Pressable>
+                        <Pressable style={styles.demoBtn} onPress={() => router.replace('/parent')}>
+                            <Text style={styles.demoText}>Parent</Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </ScrollView>
+        </KeyboardAvoidingView>
+    );
 }
-
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#F3F0E8' },
