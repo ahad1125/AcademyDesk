@@ -1,10 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import LogoutButton from '../../../components/LogoutButton';
+import AddStudentSheet from '../../../components/AddStudentSheet';
+import Avatar from '../../../components/Avatar';
+import EmptyState from '../../../components/EmptyState';
+import Toast from '../../../components/Toast';
 
-const students = [
+const initialStudents = [
     { id: '1', name: 'Bilal Ahmed', phone: '0312 3456780' },
     { id: '2', name: 'Zainab Fatima', phone: '0300 1122334' },
     { id: '3', name: 'Usman Tariq', phone: '0345 9988776' },
@@ -18,7 +22,9 @@ export default function BatchStudents() {
     const { batchId, role } = useLocalSearchParams();
     const isOwner = role === 'owner';
 
-    const initials = (name) => name.split(' ').map((w) => w[0]).join('');
+    const [students, setStudents] = useState(initialStudents);
+    const [sheetOpen, setSheetOpen] = useState(false);
+    const [toast, setToast] = useState('');
 
     return (
         <SafeAreaView style={styles.container}>
@@ -30,7 +36,6 @@ export default function BatchStudents() {
                     <Text style={styles.title}>Class 9 Maths</Text>
                     <Text style={styles.muted}>Mon, Wed, Fri · 4:00–5:30 PM · Sir Hamza Raza</Text>
                 </View>
-                <LogoutButton />
             </View>
 
             <FlatList
@@ -41,11 +46,17 @@ export default function BatchStudents() {
                         <Text style={styles.eyebrow}>STUDENTS · {students.length}</Text>
                     </View>
                 }
+                ListEmptyComponent={
+                    <EmptyState
+                        title="No students yet"
+                        message="Add students to this batch to start taking attendance."
+                        actionLabel={isOwner ? 'Add student' : undefined}
+                        onAction={() => setSheetOpen(true)}
+                    />
+                }
                 renderItem={({ item }) => (
                     <View style={styles.row}>
-                        <View style={styles.avatar}>
-                            <Text style={styles.avatarText}>{initials(item.name)}</Text>
-                        </View>
+                        <Avatar name={item.name} />
                         <View style={{ flex: 1 }}>
                             <Text style={styles.name}>{item.name}</Text>
                             <Text style={styles.muted}>Parent · {item.phone}</Text>
@@ -56,18 +67,30 @@ export default function BatchStudents() {
             />
 
             <View style={styles.footer}>
-                {isOwner && (
-                    <Pressable style={styles.outlineBtn}>
-                        <Text style={styles.outlineText}>Add student</Text>
+                {isOwner ? (
+                    <Pressable style={styles.primaryBtn} onPress={() => setSheetOpen(true)}>
+                        <Text style={styles.primaryText}>Add student</Text>
+                    </Pressable>
+                ) : (
+                    <Pressable
+                        style={[styles.primaryBtn, students.length === 0 && styles.disabled]}
+                        disabled={students.length === 0}
+                        onPress={() => router.push({ pathname: '/batches/[batchId]/attendance', params: { batchId, role } })}
+                    >
+                        <Text style={styles.primaryText}>Take attendance</Text>
                     </Pressable>
                 )}
-                <Pressable
-                    style={styles.primaryBtn}
-                    onPress={() => router.push({ pathname: '/batches/[batchId]/attendance', params: { batchId, role } })}
-                >
-                    <Text style={styles.primaryText}>Take attendance</Text>
-                </Pressable>
             </View>
+
+            <AddStudentSheet
+                visible={sheetOpen}
+                onClose={() => setSheetOpen(false)}
+                onSave={(s) => {
+                    setStudents([...students, s]);
+                    setToast(`${s.name} added`);
+                }}
+            />
+            <Toast message={toast} onHide={() => setToast('')} bottom={96} />
         </SafeAreaView>
     );
 }
@@ -84,8 +107,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14,
         borderBottomWidth: 1, borderBottomColor: '#DDD8CB',
     },
-    avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#E3EAE2', alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 13, fontWeight: '600', color: '#1F5C4A' },
     name: { fontSize: 15, fontWeight: '600', color: '#14231D' },
     footer: {
         flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12,
@@ -97,5 +118,6 @@ const styles = StyleSheet.create({
     },
     outlineText: { fontSize: 15, fontWeight: '600', color: '#1F5C4A' },
     primaryBtn: { flex: 1, height: 52, borderRadius: 12, backgroundColor: '#1F5C4A', alignItems: 'center', justifyContent: 'center' },
+    disabled: { backgroundColor: '#A9BDB5' },
     primaryText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
 });

@@ -11,6 +11,7 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import ForgotPasswordSheet from '../components/ForgotPasswordSheet';
 import PrimaryButton from '../components/PrimaryButton';
 
 export default function Login() {
@@ -18,6 +19,7 @@ export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [forgotOpen, setForgotOpen] = useState(false);
 
     const handleLogin = () => {
         if (!email || !password) {
@@ -64,6 +66,10 @@ export default function Login() {
                         secureTextEntry
                     />
 
+                    <Pressable style={styles.forgot} onPress={() => setForgotOpen(true)}>
+                        <Text style={styles.forgotText}>Forgot password?</Text>
+                    </Pressable>
+
                     {error !== '' && <Text style={styles.error}>{error}</Text>}
 
                     <PrimaryButton title="Log in" onPress={handleLogin} />
@@ -88,6 +94,7 @@ export default function Login() {
                     </View>
                 </View>
             </ScrollView>
+            <ForgotPasswordSheet visible={forgotOpen} onClose={() => setForgotOpen(false)} />
         </KeyboardAvoidingView>
     );
 }
@@ -121,4 +128,6 @@ const styles = StyleSheet.create({
         backgroundColor: '#FBF9F4', alignItems: 'center', justifyContent: 'center',
     },
     demoText: { fontSize: 13, fontWeight: '600', color: '#14231D' },
+    forgot: { alignSelf: 'flex-end', height: 36, justifyContent: 'center', marginTop: -8, marginBottom: 8 },
+    forgotText: { fontSize: 13, fontWeight: '600', color: '#1F5C4A' },
 });

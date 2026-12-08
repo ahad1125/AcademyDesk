@@ -3,6 +3,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Avatar from '../../../components/Avatar';
+import EditReasonSheet from '../../../components/EditReasonSheet';
 
 const students = [
     { id: '1', name: 'Bilal Ahmed' },
@@ -19,34 +21,53 @@ const options = [
     { key: 'A', label: 'Absent', bg: '#F4D4CE', text: '#8F2417', bar: '#B5473A' },
 ];
 
+const labelOf = (key) => options.find((o) => o.key === key)?.label;
+
 export default function Attendance() {
     const router = useRouter();
-    // Tip: for screenshots, start with {1:'P',2:'P',3:'L',4:'P',5:'A',6:'P'} instead of {}
+
     const [statuses, setStatuses] = useState({});
     const [saved, setSaved] = useState(false);
+    const [pending, setPending] = useState(null);
+    const [edits, setEdits] = useState([]);
 
     const markedCount = Object.keys(statuses).length;
     const allMarked = markedCount === students.length;
     const countOf = (key) => Object.values(statuses).filter((v) => v === key).length;
 
+    const pendingStudent = pending ? students.find((s) => s.id === pending.id) : null;
+
     const setStatus = (id, key) => {
+        if (statuses[id] === key) return;
+        if (saved) {
+            setPending({ id, key });
+            return;
+        }
         setStatuses({ ...statuses, [id]: key });
-        setSaved(false);
     };
 
     const markAllPresent = () => {
         const all = students.reduce((acc, s) => ({ ...acc, [s.id]: 'P' }), {});
         setStatuses(all);
-        setSaved(false);
     };
 
-    const initials = (name) => name.split(' ').map((w) => w[0]).join('');
+    const confirmEdit = (reason) => {
+        if (!pending) return;
+        setEdits([
+            { name: pendingStudent.name, from: labelOf(statuses[pending.id]), to: labelOf(pending.key), reason },
+            ...edits,
+        ]);
+        setStatuses({ ...statuses, [pending.id]: pending.key });
+        setPending(null);
+    };
 
     const renderHeader = () => (
         <View>
             <View style={styles.summaryRow}>
                 <Text style={styles.name}>{markedCount} of {students.length} marked</Text>
-                <Text style={styles.muted}>{allMarked ? 'Ready to save' : 'Mark every student'}</Text>
+                <Text style={styles.muted}>
+                    {saved ? 'Saved' : allMarked ? 'Ready to save' : 'Mark every student'}
+                </Text>
             </View>
             <View style={styles.strip}>
                 {students.map((s) => {
@@ -59,19 +80,19 @@ export default function Attendance() {
             </Text>
             <View style={styles.section}>
                 <Text style={styles.eyebrow}>ROSTER</Text>
-                <Pressable style={styles.markAll} onPress={markAllPresent}>
-                    <Ionicons name="checkmark" size={16} color="#1F5C4A" />
-                    <Text style={styles.markAllText}>Mark all present</Text>
-                </Pressable>
+                {!saved && (
+                    <Pressable style={styles.markAll} onPress={markAllPresent}>
+                        <Ionicons name="checkmark" size={16} color="#1F5C4A" />
+                        <Text style={styles.markAllText}>Mark all present</Text>
+                    </Pressable>
+                )}
             </View>
         </View>
     );
 
     const renderStudent = ({ item }) => (
         <View style={styles.row}>
-            <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initials(item.name)}</Text>
-            </View>
+            <Avatar name={item.name} size={32} />
             <Text style={[styles.name, { flex: 1, fontSize: 14 }]}>{item.name}</Text>
             <View style={styles.seg}>
                 {options.map((o, index) => {
@@ -115,18 +136,34 @@ export default function Attendance() {
                 {saved && (
                     <View style={styles.success}>
                         <Ionicons name="checkmark-circle" size={18} color="#14613A" />
-                        <Text style={styles.successText}>Attendance saved</Text>
+                        <Text style={styles.successText}>Attendance saved. Changes now need a reason.</Text>
                     </View>
                 )}
+                {edits.length > 0 && (
+                    <Text style={styles.editNote}>
+                        Edited {edits[0].name}: {edits[0].from} → {edits[0].to} · {edits[0].reason}
+                    </Text>
+                )}
                 <Pressable
-                    style={[styles.saveBtn, !allMarked && styles.saveDisabled]}
-                    disabled={!allMarked}
+                    style={[styles.saveBtn, !allMarked && styles.saveDisabled, saved && styles.savedBtn]}
+                    disabled={!allMarked || saved}
                     onPress={() => setSaved(true)}
                 >
-                    <Ionicons name="checkmark" size={20} color="#FFFFFF" />
-                    <Text style={styles.saveText}>Save attendance</Text>
+                    <Ionicons name="checkmark" size={20} color={saved ? '#14613A' : '#FFFFFF'} />
+                    <Text style={[styles.saveText, saved && { color: '#14613A' }]}>
+                        {saved ? 'Saved' : 'Save attendance'}
+                    </Text>
                 </Pressable>
             </View>
+
+            <EditReasonSheet
+                visible={pending !== null}
+                studentName={pendingStudent?.name}
+                from={pending ? labelOf(statuses[pending.id]) : ''}
+                to={pending ? labelOf(pending.key) : ''}
+                onCancel={() => setPending(null)}
+                onConfirm={confirmEdit}
+            />
         </SafeAreaView>
     );
 }
@@ -143,7 +180,7 @@ const styles = StyleSheet.create({
     stripSeg: { flex: 1, height: 8, borderRadius: 4 },
     section: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        marginTop: 18, paddingBottom: 2, borderBottomWidth: 1, borderBottomColor: '#DDD8CB',
+        marginTop: 18, paddingBottom: 2, borderBottomWidth: 1, borderBottomColor: '#DDD8CB', minHeight: 34,
     },
     eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 1, color: '#7D5815' },
     markAll: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32 },
@@ -152,8 +189,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10,
         borderBottomWidth: 1, borderBottomColor: '#DDD8CB',
     },
-    avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#E3EAE2', alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 12, fontWeight: '600', color: '#1F5C4A' },
     seg: {
         flexDirection: 'row', borderWidth: 1, borderColor: '#C9C3B3', borderRadius: 10,
         overflow: 'hidden', backgroundColor: '#FBF9F4',
@@ -165,12 +200,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12,
         borderTopWidth: 1, borderTopColor: '#DDD8CB', backgroundColor: '#F3F0E8',
     },
-    success: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
+    success: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
     successText: { fontSize: 13, fontWeight: '600', color: '#14613A' },
+    editNote: { fontSize: 12, color: '#7D5815', marginBottom: 10 },
     saveBtn: {
         height: 52, borderRadius: 12, backgroundColor: '#1F5C4A',
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     },
     saveDisabled: { backgroundColor: '#A9BDB5' },
+    savedBtn: { backgroundColor: '#D6EBDD' },
     saveText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
 });
