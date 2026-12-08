@@ -111,11 +111,6 @@ const styles = StyleSheet.create({
         color: '#14231D', marginBottom: 16,
     },
     error: { color: '#8F2417', fontSize: 13, fontWeight: '500', marginBottom: 12 },
-    button: {
-        height: 52, borderRadius: 12, backgroundColor: '#1F5C4A',
-        alignItems: 'center', justifyContent: 'center',
-    },
-    buttonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
     demoLabel: {
         fontSize: 11, fontWeight: '600', letterSpacing: 1, color: '#7D5815',
         marginTop: 32, marginBottom: 12,

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LogoutButton from '../../components/LogoutButton';
 
 const batches = [
     { id: '1', name: 'Class 9 Maths', initial: 'M', schedule: 'Mon, Wed, Fri · 4:00–5:30 PM', teacher: 'Sir Hamza Raza', students: 6 },
@@ -34,6 +35,7 @@ export default function Batches() {
                         <Text style={styles.feesText}>Fees</Text>
                     </Pressable>
                 )}
+                <LogoutButton />
             </View>
 
             <FlatList

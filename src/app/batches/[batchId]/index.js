@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LogoutButton from '../../../components/LogoutButton';
 
 const students = [
     { id: '1', name: 'Bilal Ahmed', phone: '0312 3456780' },
@@ -29,6 +30,7 @@ export default function BatchStudents() {
                     <Text style={styles.title}>Class 9 Maths</Text>
                     <Text style={styles.muted}>Mon, Wed, Fri · 4:00–5:30 PM · Sir Hamza Raza</Text>
                 </View>
+                <LogoutButton />
             </View>
 
             <FlatList

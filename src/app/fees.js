@@ -58,6 +58,8 @@ export default function Fees() {
     const closeSheet = () => setSelected(null);
 
     const savePayment = () => {
+        if (!selected)
+            return;
         const value = parseInt(amount, 10);
         const balance = selected.due - selected.paid;
         if (!value || value <= 0) {
